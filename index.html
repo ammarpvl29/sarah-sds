@@ -5,20 +5,104 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>For Sarah</title>
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
             background-color: #fce4ec;
             font-family: 'Helvetica Neue', Arial, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── Ditto bounce layer ── */
+        #ditto-layer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
             overflow: hidden;
         }
+
+        .ditto {
+            position: absolute;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            width: 80px;
+            height: 80px;
+            animation: bounce linear infinite;
+            filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.15));
+        }
+
+        @keyframes bounce {
+            0%   { transform: translate(0, 0) scaleX(1); }
+            25%  { transform: translate(var(--dx), var(--dy)) scaleX(1); }
+            50%  { transform: translate(var(--dx2), 0) scaleX(-1); }
+            75%  { transform: translate(var(--dx3), var(--dy2)) scaleX(-1); }
+            100% { transform: translate(0, 0) scaleX(1); }
+        }
+
+        /* ── Visitor badge ── */
+        #visitor-badge {
+            display: none;
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            background: #212121;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            z-index: 100;
+        }
+
+        /* ── Music toggle ── */
+        #music-btn {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            background: #212121;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+        }
+        #music-btn:hover { background: #ff4081; }
+
+        /* ── Intro ── */
         #intro {
             text-align: center;
+            z-index: 10;
+            position: relative;
         }
-        button {
+
+        #intro p {
+            color: #c2185b;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+
+        #click-hint {
+            color: #e91e63;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            min-height: 1.2em;
+            opacity: 0.7;
+        }
+
+        /* ── Main button ── */
+        #theButton {
             padding: 15px 30px;
             font-size: 1.2rem;
             font-weight: bold;
@@ -28,98 +112,337 @@
             border-radius: 8px;
             cursor: pointer;
             box-shadow: 4px 4px 0px #ff4081;
-            transition: transform 0.1s;
+            transition: box-shadow 0.1s, transform 0.15s ease;
+            position: relative;
         }
-        button:active {
-            transform: translate(2px, 2px);
+        #theButton:active {
+            transform: translate(2px, 2px) !important;
             box-shadow: 2px 2px 0px #ff4081;
         }
+
+        /* ── Card ── */
         .card {
             display: none;
+            position: relative;
+            z-index: 10;
             background: white;
             padding: 40px;
             border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
             max-width: 450px;
+            width: 90vw;
             text-align: center;
             border-top: 8px solid #ff4081;
             animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         @keyframes popIn {
-            0% { transform: scale(0.8); opacity: 0; }
+            0%   { transform: scale(0.8); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
-        h1 { margin-top: 0; color: #212121; font-size: 1.5rem; }
-        h2 { color: #ff4081; margin: 5px 0; font-size: 1.2rem; }
+
+        .card h1 { color: #212121; font-size: 1.5rem; margin-bottom: 4px; }
+        .card h2 { color: #ff4081; font-size: 1.2rem; margin: 4px 0 12px; }
+
         .degree {
             display: inline-block;
             background: #212121;
             color: white;
-            padding: 5px 10px;
+            padding: 5px 12px;
             border-radius: 4px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: bold;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
-        p { color: #555; line-height: 1.6; }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+        .tag {
+            background: #fce4ec;
+            color: #c2185b;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid #f48fb1;
+        }
+
+        .card p { color: #555; line-height: 1.6; margin-bottom: 12px; font-size: 0.93rem; }
+
         .quote {
             font-style: italic;
             color: #888;
             border-left: 3px solid #ff4081;
-            padding-left: 10px;
-            margin: 20px 0;
+            padding-left: 12px;
+            margin: 16px 0;
             text-align: left;
+            font-size: 0.88rem;
+        }
+
+        .extra-btn {
+            background: #ff4081;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+        .extra-btn:hover { background: #e91e63; }
+
+        #secret-text {
+            display: none;
+            font-size: 0.8rem;
+            color: #bbb;
+            margin-top: 12px;
+            font-style: italic;
+        }
+
+        .grad-photo {
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 3px solid #f8bbd0;
+        }
+
+        /* ── Confetti ── */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
         }
     </style>
 </head>
 <body>
 
+    <canvas id="confetti-canvas"></canvas>
+    <div id="ditto-layer"></div>
+    <div id="visitor-badge">👁 1 visitor</div>
+    <button id="music-btn" onclick="toggleMusic()">♪ Conga</button>
+
+    <!-- Audio — replace src with your own hosted file or a CDN link -->
+    <audio id="bgMusic" loop>
+        <!--
+            HOW TO ADD THE MUSIC:
+            Option 1 (easiest): Download "Conga - Gloria Estefan" as an MP3,
+                                 rename it to conga.mp3, put it in the same folder as index.html.
+                                 The src below will work automatically.
+            Option 2 (GitHub):  Upload conga.mp3 to your repo root,
+                                 then src="conga.mp3" works on GitHub Pages.
+        -->
+        <source src="conga.mp3" type="audio/mpeg">
+    </audio>
+
     <div id="intro">
-        <button id="theButton" onclick="revealCard()">Click to Stop Overthinking</button>
+        <p>(hover if you dare)</p>
+        <button id="theButton" onclick="handleClick()">Click to Stop Overthinking</button>
+        <p id="click-hint"></p>
     </div>
 
     <div id="card" class="card">
         <h1>Sarah Velissa Rahmah</h1>
         <h2>S.Ds</h2>
         <div class="degree">FSRD ITB Survivor</div>
-        
-        <p>Congratulations on finally graduating!</p>
-        
-        <p>As the resident expert in romcoms, I figured you deserved a grand gesture. Consider this the ultimate "depressed x sunshine" trope dynamic, where I actually built a website just to say congrats lol</p>
-
-        <div class="quote">
-            "Antehc anthec chinese ini mah"
+        <img src="placeholder.png" alt="Sarah wisuda" class="grad-photo">
+        <div class="tag-row">
+            <span class="tag">romcom expert</span>
+            <span class="tag">sunshine archetype</span>
+            <span class="tag">ITB pilled</span>
+            <span class="tag">best designer</span>
         </div>
-
-        <p>Keep using that wild imagination of yours. Go cooldown, take a breath, and celebrate. You earned this!</p>
+        <p>Congratulations on finally graduating!</p>
+        <p>As the resident expert in romcoms, I figured you deserved a grand gesture. Consider this the ultimate "depressed x sunshine" trope dynamic where I (the logical yandere guy) actually built a website just to say congrats.</p>
+        <div class="quote">"Anthec anthec chinese ini mah"</div>
+        <p>Keep using that wild imagination of yours. Go cooldown, take a breath, and celebrate. You earned this.</p>
+        <button class="extra-btn" onclick="secretReveal()">🎉 One more thing</button>
+        <p id="secret-text">okay there's no secret. i just wanted you to click it. congrats again bestie.</p>
     </div>
 
     <script>
         let clickCount = 0;
-        
-        function revealCard() {
+        const btn = document.getElementById('theButton');
+        const audio = document.getElementById('bgMusic');
+
+        // ── Dodgy button on hover ──
+        btn.addEventListener('mouseover', function () {
+            if (clickCount < 3) {
+                const x = Math.floor(Math.random() * 70) - 35;
+                const y = Math.floor(Math.random() * 40) - 20;
+                btn.style.transform = `translate(${x}px, ${y}px)`;
+            }
+        });
+        btn.addEventListener('mouseleave', function () {
+            if (clickCount === 0) {
+                setTimeout(() => { btn.style.transform = 'translate(0,0)'; }, 800);
+            }
+        });
+
+        // ── 3-click reveal ──
+        function handleClick() {
             clickCount++;
-            
+            const hint = document.getElementById('click-hint');
             if (clickCount === 1) {
-                alert("Wait, are you ready?");
+                hint.textContent = 'wait, are you ready?';
+                btn.textContent = 'Yes I\'m Ready';
+                btn.style.transform = 'translate(0,0)';
             } else if (clickCount === 2) {
-                alert("Cooldown dulu bentar, jangan malu-malu.");
-            } else if (clickCount === 3) {
-                alert("Okay, okay. Here it is.");
+                hint.textContent = 'cooldown dulu bentar.';
+                btn.textContent = 'Okay Fine. Show Me.';
+            } else if (clickCount >= 3) {
                 document.getElementById('intro').style.display = 'none';
                 document.getElementById('card').style.display = 'block';
+                startParty();
             }
         }
 
-        // Make the button slightly annoying on hover to match the chaos
-        const btn = document.getElementById('theButton');
-        btn.addEventListener('mouseover', function() {
-            if(clickCount === 0) {
-                const randomX = Math.floor(Math.random() * 50) - 25;
-                const randomY = Math.floor(Math.random() * 50) - 25;
-                btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        // ── Party mode ──
+        function startParty() {
+            launchConfetti();
+            startDittos();
+            startMusic();
+            fakeVisitors();
+            document.getElementById('visitor-badge').style.display = 'block';
+            document.getElementById('music-btn').style.display = 'block';
+        }
+
+        // ── Music ──
+        function startMusic() {
+            audio.volume = 0.4;
+            audio.play().catch(() => {
+                // autoplay blocked — user can click the toggle
+            });
+        }
+        let muted = false;
+        function toggleMusic() {
+            const btn = document.getElementById('music-btn');
+            if (muted) {
+                audio.play();
+                btn.textContent = '♪ Conga';
+            } else {
+                audio.pause();
+                btn.textContent = '♪ (off)';
             }
-        });
+            muted = !muted;
+        }
+
+        // ── Ditto bouncing ──
+        const DITTO_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/132.png';
+
+        function startDittos() {
+            const layer = document.getElementById('ditto-layer');
+            layer.style.display = 'block';
+            const W = window.innerWidth;
+            const H = window.innerHeight;
+            const count = 12;
+
+            for (let i = 0; i < count; i++) {
+                const img = document.createElement('img');
+                img.src = DITTO_SPRITE;
+                img.className = 'ditto';
+
+                const size = 60 + Math.floor(Math.random() * 60);
+                img.style.width = size + 'px';
+                img.style.height = size + 'px';
+
+                // Start position
+                const startX = Math.random() * (W - size);
+                const startY = Math.random() * (H - size);
+                img.style.left = startX + 'px';
+                img.style.top  = startY + 'px';
+
+                // Random bounce vectors as CSS vars
+                const dx  =  (Math.random() * 200 - 100) + 'px';
+                const dy  =  (Math.random() * 200 - 100) + 'px';
+                const dx2 =  (Math.random() * 300 - 150) + 'px';
+                const dy2 =  (Math.random() * 200 - 100) + 'px';
+                const dx3 =  (Math.random() * 200 - 100) + 'px';
+
+                img.style.setProperty('--dx',  dx);
+                img.style.setProperty('--dy',  dy);
+                img.style.setProperty('--dx2', dx2);
+                img.style.setProperty('--dy2', dy2);
+                img.style.setProperty('--dx3', dx3);
+
+                const duration = (2.5 + Math.random() * 3).toFixed(2) + 's';
+                const delay    = (Math.random() * 2).toFixed(2) + 's';
+                img.style.animationDuration = duration;
+                img.style.animationDelay    = '-' + delay; // start mid-animation
+
+                // Opacity variation for depth
+                img.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+
+                layer.appendChild(img);
+            }
+        }
+
+        // ── Confetti ──
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width  = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#ff4081','#f8bbd0','#212121','#ff80ab','#ffffff','#fce4ec','#ce93d8'];
+            const pieces = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -10 - Math.random() * 200,
+                r: Math.random() * 7 + 3,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: Math.random() * 4 - 2,
+                vy: Math.random() * 3 + 2,
+                spin: Math.random() * 0.2 - 0.1,
+                angle: Math.random() * Math.PI * 2
+            }));
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+                    ctx.restore();
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.06;
+                    p.angle += p.spin;
+                });
+                frame++;
+                if (frame < 180) requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            draw();
+        }
+
+        // ── Fake visitor counter ──
+        function fakeVisitors() {
+            const el = document.getElementById('visitor-badge');
+            let v = 1;
+            const iv = setInterval(() => {
+                v += Math.floor(Math.random() * 3) + 1;
+                el.textContent = '👁 ' + v + ' visitors';
+                if (v > 24) clearInterval(iv);
+            }, 700);
+        }
+
+        // ── Secret button ──
+        function secretReveal() {
+            document.getElementById('secret-text').style.display = 'block';
+            launchConfetti();
+        }
     </script>
 </body>
 </html>
